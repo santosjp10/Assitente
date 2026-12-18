@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Assistente">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Lora:wght@400;600&family=Inter:wght@400;500;600&display=swap">
-<script>try{const t=localStorage.getItem('aa-tema');if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<script>try{const h=document.documentElement,t=localStorage.getItem('aa-tema'),m=localStorage.getItem('aa-modo'),f=localStorage.getItem('aa-fonte');if(t)h.dataset.tema=t;h.dataset.modo=m||'simples';if(f)h.dataset.fonte=f}catch(e){document.documentElement.dataset.modo='simples'}</script>
 <title>Assistente Acadêmico</title>
 <meta name="claude:search" content="Aplicativo de gestão de disciplinas para professores: cadastro de disciplinas, cronogramas semanais, atividades, avaliações e prazos. Painel com próximas aulas, prazos e lembretes pendentes, e central de mensagens que prepara avisos para grupos de WhatsApp, Telegram e Signal. Programa sozinho os avisos do semestre, traz uma biblioteca de mensagens prontas e um chat com o Claude que sugere conteúdos, prazos e mensagens para aprovação. Importa e exporta cronogramas em planilha, CSV, JSON, calendário e documento. Parecido com um diário de classe ou agenda acadêmica.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
@@ -78,10 +78,11 @@ html[data-tema=pb] .bar i{background:#000}
 </style>
 <header>
   <div class="top">
-    <div class="brand"><h1>Assistente Acadêmico</h1><p>Disciplinas, cronogramas, prazos e avisos aos alunos</p></div>
+    <div class="brand"><h1 data-act="sInicio" style="cursor:pointer">Assistente Acadêmico</h1><p>Disciplinas, cronogramas, prazos e avisos aos alunos</p></div>
     <span class="pill warn" id="storeState">Carregando…</span>
     <a class="btn ia" href="#claude" id="btnIA">✨ <span class="lg">Perguntar ao Claude</span><span class="sm-only">Claude</span></a>
     <button class="btn" id="btnInstalar" hidden>⬇ Instalar</button>
+    <button class="btn" id="btnAjustes" data-act="sAjustes">⚙ Ajustes</button>
     <div class="temas"><button class="btn" id="temaBtn" aria-label="Escolher cores" aria-expanded="false">🎨</button><div id="temaMenu" hidden></div></div>
   </div>
   <nav id="nav">
@@ -163,6 +164,38 @@ td textarea{width:100%;min-height:54px}td input[type=date]{width:136px}td input.
  #toast{bottom:calc(80px + env(safe-area-inset-bottom))}
 }
 </style>
+<style>
+/* ===== modo simples ===== */
+html[data-fonte=grande]{font-size:18.5px}html[data-fonte=enorme]{font-size:21px}
+html:not([data-modo=simples]) #btnAjustes{display:none}
+html[data-modo=simples] #nav,html[data-modo=simples] #storeState,html[data-modo=simples] #btnIA,html[data-modo=simples] .temas,html[data-modo=simples] .brand p{display:none!important}
+html[data-modo=simples] main{max-width:640px;padding:16px 14px 40px}
+html[data-modo=simples] #btnAjustes{font-size:1rem;min-height:2.6rem}
+.s{font-size:1.06rem;line-height:1.5}
+.s-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.1rem 1.2rem;margin-bottom:1rem}
+.s-h{font-size:1.3rem;font-weight:700;margin:0 0 .5rem}
+.s-sub{font-size:1.05rem;font-weight:700;margin:.2rem 0 .3rem}
+.s-muted{color:var(--mute);font-size:.95rem}
+.s-btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:3.3rem;padding:.6rem 1rem;font-size:1.12rem;font-weight:600;border-radius:12px;border:0;background:var(--acc);color:var(--acc-ink);text-decoration:none;cursor:pointer;margin-top:.7rem;text-align:center}
+.s-btn.wa{background:#128c4a;color:#fff}.s-btn.sec{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.s-btn.ia{background:var(--blue-soft);color:var(--blue)}
+.s-btn:disabled{opacity:.5}
+.s-msg{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:.85rem;margin:.6rem 0 0;font-size:1.02rem;border:1px solid var(--line)}
+.s-link{background:none;border:0;color:var(--blue);font-size:1rem;padding:.55rem .2rem;cursor:pointer;text-decoration:underline;font-family:inherit}
+.s-links{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.2rem}
+.s textarea,.s input,.s select{width:100%;font-size:1.06rem!important;padding:.7rem .8rem;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:3rem;font-family:inherit}
+.s label.s-f{display:block;margin:.8rem 0 .3rem;font-weight:600}
+.s-chk{display:flex;align-items:center;gap:.7rem;margin:.55rem 0;font-size:1.05rem}.s .s-chk input{width:1.5rem;height:1.5rem;min-height:0;flex:none}
+.s-tag{display:inline-block;font-size:.9rem;font-weight:600;padding:.15rem .6rem;border-radius:99px;background:var(--warn-soft);color:var(--warn)}
+.s-it{padding:.8rem 0;border-top:1px solid var(--line)}.s-it:first-of-type{border-top:0}
+.s-row{display:flex;gap:.6rem}.s-row>*{flex:1}
+.s-ok{font-size:1.1rem;margin:.2rem 0}
+.s-choice{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}.s-choice button{min-height:3rem;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;cursor:pointer}
+.s-choice button.on{border-color:var(--acc);background:var(--acc-soft);font-weight:700}
+.s-temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.5rem}
+.s-temas button{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.6rem;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-family:inherit}
+.s-temas button.on{border-color:var(--acc)}
+</style>
 <main id="view"><div class="empty">Carregando dados…</div></main>
 <div id="toast"></div>
 
@@ -214,8 +247,9 @@ const TIPOS=['Teórica','Prática','Atividade','Avaliação','Outro'];
 const CANAIS=['WhatsApp','Telegram','Signal'];
 
 /* ===================== estado ===================== */
-const CFG0={professor:'',hora:'18:00',horaEnvio:'08:00',antAula:1,antAval:7,lembrarAulas:true,lembrarAval:true,lembrarPrazos:true,lembrarBoasVindas:true,
+const CFG0={professor:'',hora:'18:00',horaEnvio:'08:00',antAula:1,antAval:7,lembrarAulas:true,lembrarAval:true,lembrarPrazos:true,lembrarBoasVindas:true,lembrarAtividades:true,modo:'simples',fonte:'normal',
  modelos:{
+  ativ:'📌 {disciplina}\nAtividade da aula de {dia} ({data}): {atividade}{prazo_txt}',
   boasvindas:'👋 Bem-vindos à disciplina {disciplina}!\nNossa primeira aula será {quando} ({dia}, {data}).\nMateriais e atividades ficarão no AVA: {ava}\nDúvidas, falem comigo por aqui.\nProf. {professor}',
   aula:'📚 {disciplina}\nLembrete: {quando} ({dia}, {data}) tem aula {tipo}.\nConteúdo: {conteudo}',
   aval:'📝 {disciplina}\nAvaliação {quando} ({dia}, {data}): {avaliacao}.\nConteúdo: {conteudo}',
@@ -230,8 +264,8 @@ const CFG0={professor:'',hora:'18:00',horaEnvio:'08:00',antAula:1,antAval:7,lemb
   pendencia:'Olá, {aluno}! Aqui é o prof. {professor}, de {disciplina}. Consta pendente a atividade "{atividade}" (prazo {data_prazo}, às {hora}). Precisa de ajuda para concluir?',
   falta:'Olá, {aluno}! Senti sua falta na aula de {disciplina} em {data}. Está tudo bem? O conteúdo foi: {conteudo}. Se precisar, me procure.'
  }};
-const MODELOS_NOME={boasvindas:'Boas-vindas',aula:'Lembrete de aula',aval:'Lembrete de prova',prazo1:'Prazo: falta 1 dia',prazo0:'Prazo: termina hoje',ava:'Atividade disponível no AVA',orient:'Orientações da semana',material:'Material disponível',cancelada:'Aula cancelada',feriado:'Feriado / sem aula',encerramento:'Encerramento do semestre',pendencia:'Individual: atividade pendente',falta:'Individual: ausência em aula',livre:'Mensagem livre'};
-const MODELO_GRUPO={boasvindas:'Início',aula:'Automáticos',aval:'Automáticos',prazo1:'Automáticos',prazo0:'Automáticos',ava:'Atividades',orient:'Atividades',material:'Atividades',cancelada:'Imprevistos',feriado:'Imprevistos',encerramento:'Fim do semestre',pendencia:'Individuais',falta:'Individuais'};
+const MODELOS_NOME={ativ:'Atividade do dia',boasvindas:'Boas-vindas',aula:'Lembrete de aula',aval:'Lembrete de prova',prazo1:'Prazo: falta 1 dia',prazo0:'Prazo: termina hoje',ava:'Atividade disponível no AVA',orient:'Orientações da semana',material:'Material disponível',cancelada:'Aula cancelada',feriado:'Feriado / sem aula',encerramento:'Encerramento do semestre',pendencia:'Individual: atividade pendente',falta:'Individual: ausência em aula',livre:'Mensagem livre'};
+const MODELO_GRUPO={ativ:'Automáticos',boasvindas:'Início',aula:'Automáticos',aval:'Automáticos',prazo1:'Automáticos',prazo0:'Automáticos',ava:'Atividades',orient:'Atividades',material:'Atividades',cancelada:'Imprevistos',feriado:'Imprevistos',encerramento:'Fim do semestre',pendencia:'Individuais',falta:'Individuais'};
 const S={discs:{},msgs:{},cfg:clone(CFG0),tab:'painel',discSel:null,draft:null,edit:null,pending:false,ready:{d:false,m:false,c:false},mode:'loading',confirm:null,imp:null,chat:[],chatDraft:'',chatBusy:false,ia:null,iaTools:false,iaReady:false};
 
 /* ===================== armazenamento ===================== */
@@ -250,7 +284,7 @@ async function initStore(){
  const done=()=>{if(S.ready.d&&S.ready.m&&S.ready.c){clearTimeout(timer);if(S.mode!=='db'){S.mode='db';setStore('Dados salvos no artefato')}}schedule()};
  db.collection('disciplinas').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();o[v.id||d.id]=clone(v)});S.discs=o;S.ready.d=true;done()},fail);
  db.collection('mensagens').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();o[v.id||d.id]=clone(v)});S.msgs=o;S.ready.m=true;done()},fail);
- db.collection('config').onSnapshot(s=>{const g=s.docs.find(d=>(d.id||d.data().id)==='geral');if(g){const v=clone(g.data());S.cfg=Object.assign(clone(CFG0),v);S.cfg.modelos=Object.assign(clone(CFG0.modelos),v.modelos||{});if(v.tema&&v.tema!==temaAtual())aplicarTema(v.tema,false)}S.ready.c=true;done()},fail);
+ db.collection('config').onSnapshot(s=>{const g=s.docs.find(d=>(d.id||d.data().id)==='geral');if(g){const v=clone(g.data());S.cfg=Object.assign(clone(CFG0),v);S.cfg.modelos=Object.assign(clone(CFG0.modelos),v.modelos||{});if(v.tema&&v.tema!==temaAtual())aplicarTema(v.tema,false);guardarModo()}S.ready.c=true;done()},fail);
 }
 async function putDisc(d){S.discs[d.id]=d;if(db){try{await db.doc('disciplinas/'+d.id).set(clone(d))}catch(e){toast('Não foi possível salvar: '+(e.message||e))}}else saveLocal()}
 async function delDisc(id){delete S.discs[id];if(db){try{await db.doc('disciplinas/'+id).delete()}catch(e){toast('Erro ao excluir')}}else saveLocal()}
@@ -263,7 +297,7 @@ const discList=()=>Object.values(S.discs).sort((a,b)=>(b.ativa!==false)-(a.ativa
 const discNome=d=>d.nome+(d.turma?` – Turma ${d.turma}`:'')+(d.semestre?` (${d.semestre})`:'');
 function vars(d,it,ref=hoje(),aluno=''){
  it=it||{};const hora=it.hora||d.hora||S.cfg.hora||'18:00';
- return{aluno:aluno||'aluno(a)',disciplina:d.nome+(d.turma?` – Turma ${d.turma}`:''),semana:it.semana??'',tipo:String(it.tipo||'').toLowerCase(),data:br(it.data),dia:it.data?dow(it.data):'',
+ return{aluno:aluno||'aluno(a)',prazo_txt:it.prazo?`\nPrazo: ${br(it.prazo)}, às ${hora}.`:'',disciplina:d.nome+(d.turma?` – Turma ${d.turma}`:''),semana:it.semana??'',tipo:String(it.tipo||'').toLowerCase(),data:br(it.data),dia:it.data?dow(it.data):'',
   conteudo:it.conteudo||'',atividade:it.atividade||it.conteudo||'',avaliacao:it.avaliacao||'',data_prazo:br(it.prazo),hora,ava:d.ava||'',
   quando:it.data?quando(it.data,ref):'',professor:d.professor||S.cfg.professor||''}}
 const fill=(tpl,v)=>String(tpl||'').replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m).replace(/\n{3,}/g,'\n\n').trim();
@@ -275,6 +309,7 @@ function lembretes(d){
   const add=(kind,envio,evento)=>out.push({key:`${d.id}|${it.id}|${kind}|${evento}`,discId:d.id,itemId:it.id,kind,envio,evento});
   if(it.data&&c.lembrarAulas&&(it.tipo==='Teórica'||it.tipo==='Prática'))add('aula',addDays(it.data,-(+c.antAula||0)),it.data);
   if(it.data&&c.lembrarAval&&it.avaliacao&&/prova|avalia/i.test((it.conteudo||'')+' '+(it.tipo||'')))add('aval',addDays(it.data,-(+c.antAval||0)),it.data);
+  if(it.data&&c.lembrarAtividades&&it.atividade&&!it.prazo)add('ativ',it.data,it.data);
   if(it.prazo&&c.lembrarPrazos){add('prazo1',addDays(it.prazo,-1),it.prazo);add('prazo0',it.prazo,it.prazo)}
  }return out}
 const tratadas=()=>new Set(Object.values(S.msgs).filter(m=>m.key&&m.status!=='cancelada').map(m=>m.key));
@@ -310,15 +345,16 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pending&&!editing(
 function render(){
  const n=pendentes().length;
  document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.t===S.tab);if(a.dataset.t==='painel')a.innerHTML='<i>🏠</i><span>Painel</span>'+(n?`<span class="badge">${n}</span>`:'')});
- if(S.mode==='loading')return;
+ aplicarModo();if(S.mode==='loading')return;
  if(!S.discSel||!S.discs[S.discSel])S.discSel=discList()[0]?.id||null;
  const v=$('#view');
+ if(modoSimples()){v.innerHTML=vSimples();return}
  v.innerHTML=({painel:vPainel,disciplinas:vDisc,cronograma:vCrono,avisos:vAvisos,mensagens:vMsg,claude:vClaude,dados:vDados,config:vCfg}[S.tab]||vPainel)();
  if(S.tab==='claude')drawChat();
 }
 const discSelect=(id='discSel')=>`<select id="${id}">${discList().map(d=>`<option value="${esc(d.id)}"${d.id===S.discSel?' selected':''}>${esc(discNome(d))}${d.ativa===false?' — arquivada':''}</option>`).join('')}</select>`;
 const semDisc=()=>`<div class="card empty">Nenhuma disciplina cadastrada. <a href="#disciplinas" data-act="novaDisc">Cadastrar a primeira</a> ou <a href="#dados">importar uma planilha</a>.</div>`;
-const KIND={boasvindas:['Boas-vindas','t-p'],aula:['Aula',''],aval:['Avaliação','t-w'],prazo1:['Prazo amanhã','t-w'],prazo0:['Prazo hoje','t-w']};
+const KIND={ativ:['Atividade','t-p'],boasvindas:['Boas-vindas','t-p'],aula:['Aula',''],aval:['Avaliação','t-w'],prazo1:['Prazo amanhã','t-w'],prazo0:['Prazo hoje','t-w']};
 
 function vPainel(){
  const ds=discList().filter(d=>d.ativa!==false);if(!discList().length)return semDisc();
@@ -525,6 +561,142 @@ async function aplicarProp(p){
  else if(p.k==='linha'){d.itens=d.itens||[];d.itens.push(p.item);d.itens.sort((a,b)=>a.semana-b.semana||TIPOS.indexOf(a.tipo)-TIPOS.indexOf(b.tipo));p.feito=`Linha adicionada na semana ${p.item.semana}`}
  return true}
 
+/* ===================== MODO SIMPLES ===================== */
+const modoSimples=()=>(S.cfg.modo||'simples')==='simples';
+function aplicarModo(){const h=document.documentElement;h.dataset.modo=modoSimples()?'simples':'completo';h.dataset.fonte=S.cfg.fonte||'normal'}
+function guardarModo(){aplicarModo();try{localStorage.setItem('aa-modo',S.cfg.modo||'simples');localStorage.setItem('aa-fonte',S.cfg.fonte||'normal')}catch(e){}}
+const waLink=t=>`https://wa.me/?text=${encodeURIComponent(t)}`;
+const DOWC=['dom','seg','ter','qua','qui','sex','sáb'];
+const dataCurta=s=>s?`${DOWC[pISO(s).getDay()]}, ${br(s).slice(0,5)}`:'';
+S.sTela='inicio';S.sLista=[];S.sEdit={};S.sLivre='';S.sResp='';S.sModoIA='aviso';S.sPerg='';
+function vSimples(){
+ if(S.sTela==='ajustes')return`<div class="s">${vSAjustes()}</div>`;
+ if(S.sTela==='ajuda')return`<div class="s">${vSAjuda()}</div>`;
+ if(S.imp)return`<div class="s">${vSImport()}</div>`;
+ const ds=discList().filter(d=>d.ativa!==false);
+ if(!ds.length)return`<div class="s">${vSBemvindo()}</div>`;
+ if(!ds.find(d=>d.id===S.discSel))S.discSel=ds[0].id;
+ const d=S.discs[S.discSel];
+ if(S.sTela==='datas'||!(d.itens||[]).some(i=>i.data))return`<div class="s">${vSDatas(d)}</div>`;
+ return`<div class="s">${vSInicio(d,ds)}</div>`}
+const arquivoBtn=(rot,sec)=>`<label class="s-btn${sec?' sec':''}" style="cursor:pointer">${rot}<input type="file" id="impFile" accept=".xlsx,.xls,.csv,.json,.ods" hidden></label>`;
+function vSBemvindo(){return`<div class="s-card"><h2 class="s-h">Bem-vindo(a)!</h2>
+ <p>Este aplicativo lembra seus alunos das aulas e atividades pelo grupo da disciplina no WhatsApp.</p>
+ <p class="s-sub">Para começar, escolha o arquivo do seu plano de disciplina.</p><p class="s-muted">Uma planilha (.xlsx ou .csv) com as aulas semana a semana.</p>
+ ${arquivoBtn('📂 Escolher o arquivo do plano')}
+ <div class="s-links"><button class="s-link" data-act="tplXlsx">Baixar uma planilha modelo</button>${linkAjuda('Preciso de ajuda')}</div></div>`}
+const linkAjuda=rot=>`<button class="s-link" data-act="sAjuda">✨ ${rot}</button>`;
+function vSImport(){const im=S.imp;
+ if(im.tipo==='backup')return`<div class="s-card"><h2 class="s-h">Restaurar cópia de segurança</h2><p>O arquivo tem ${im.discs.length} disciplina(s).</p><button class="s-btn" data-act="impOk" data-m="backup">✅ Restaurar</button><button class="s-btn sec" data-act="impCancel">Cancelar</button></div>`;
+ const n=im.disc.itens.length,ativ=im.disc.itens.filter(i=>i.atividade||i.avaliacao).length,atual=S.discs[S.discSel];
+ return`<div class="s-card"><h2 class="s-h">Plano encontrado ✅</h2><p class="s-sub">${esc(im.disc.nome||'Disciplina')}</p><p>${n} aula(s), ${ativ} com atividade ou avaliação.</p>
+ ${atual?`<button class="s-btn" data-act="impOk" data-m="substS">Usar no lugar do plano de ${esc(atual.nome)}</button><button class="s-btn sec" data-act="impOk" data-m="nova">Adicionar como outra disciplina</button>`:`<button class="s-btn" data-act="impOk" data-m="nova">✅ Usar este plano</button>`}
+ <div class="s-links"><button class="s-link" data-act="impCancel">Cancelar</button></div></div>`}
+function vSDatas(d){const its=d.itens||[],temT=its.some(i=>i.tipo!=='Prática'),temP=its.some(i=>i.tipo==='Prática'),c=S.cfg;
+ const sel=(id,v)=>`<select id="${id}">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${+v===n?' selected':''}>${DOW[n]}</option>`).join('')}</select>`;
+ const primeira=!its.some(i=>i.data);
+ return`<div class="s-card"><h2 class="s-h">${primeira?'Só mais duas perguntas':'Datas das aulas'}</h2>
+ <label class="s-f" for="sInicio">Quando começam as aulas?</label><input type="date" id="sInicio" value="${esc(d.inicio||'')}">
+ ${temT&&temP?`<label class="s-f">Em que dia é a aula teórica?</label>${sel('sDiaT',d.diaT||1)}<label class="s-f">E a aula prática?</label>${sel('sDiaP',d.diaP||d.diaT||1)}`:`<label class="s-f">Em que dia da semana é a aula?</label>${sel('sDiaT',d.diaT||1)}`}
+ <label class="s-f">O que lembrar aos alunos?</label>
+ <label class="s-chk"><input type="checkbox" id="sLA"${c.lembrarAtividades!==false||c.lembrarPrazos?' checked':''}> Atividades e prazos de entrega</label>
+ <label class="s-chk"><input type="checkbox" id="sLV"${c.lembrarAval?' checked':''}> Provas (uma semana antes)</label>
+ <label class="s-chk"><input type="checkbox" id="sLAu"${primeira?'':c.lembrarAulas?' checked':''}> Véspera de todas as aulas</label>
+ <button class="s-btn" data-act="sDatas">✅ Pronto</button>
+ ${primeira?'':`<div class="s-links"><button class="s-link" data-act="sInicio">Cancelar</button></div>`}
+ <p class="s-muted" style="margin-top:.8rem">Feriados podem ser ajustados depois, no modo completo.</p></div>`}
+function sItem(i,txt,rot){const e=S.sEdit[i];
+ return`${rot?`<span class="s-tag">${esc(rot)}</span>`:''}${e?`<textarea data-si="${i}" rows="6" style="margin-top:.6rem">${esc(txt)}</textarea>`:`<div class="s-msg">${esc(txt)}</div>`}
+ <a class="s-btn wa" id="sw${i}" href="${esc(waLink(txt))}" target="_blank" rel="noopener" data-act="sEnviar" data-i="${i}">📲 Enviar no WhatsApp</a>`}
+function vSInicio(d,ds){
+ const t=hoje();S.sLista=[];const add=o=>{S.sLista.push(o);return S.sLista.length-1};
+ const pend=pendentes().filter(r=>(r.prog?r.prog.discId:r.discId)===d.id);
+ const hojeHtml=pend.map(r=>{const txt=r.prog?r.prog.texto:textoLembrete(r);const i=add({key:r.prog?r.prog.key:r.key,progId:r.prog?.id,texto:txt,itemId:r.prog?r.prog.itemId:r.itemId});
+  const rot=r.prog?'Programado':({ativ:'Atividade de hoje',boasvindas:'Boas-vindas',aula:'Aula '+quando(r.evento),aval:'Prova '+quando(r.evento),prazo1:'Prazo termina amanhã',prazo0:'Prazo termina hoje'}[r.kind]);
+  return`<div class="s-it">${sItem(i,S.sEdit[i]?.t??txt,rot)}<div class="s-links"><button class="s-link" data-act="sEditar" data-i="${i}">${S.sEdit[i]?'Pronto':'✏️ Mudar o texto'}</button>${r.prog?'':`<button class="s-link" data-act="sIgnorar" data-i="${i}">Não enviar este</button>`}</div></div>`}).join('');
+ const prox=proximosLembretes(60).filter(r=>!r.prog&&r.discId===d.id)[0];
+ let proxHtml='';if(!pend.length&&prox){const txt=textoLembrete(prox);const i=add({key:prox.key,texto:txt,itemId:prox.itemId});
+  proxHtml=`<p class="s-muted" style="margin:.6rem 0 0">Próximo aviso: <b>${esc(dataCurta(prox.envio))}</b></p><div class="s-msg">${esc(txt)}</div><div class="s-links"><a class="s-link" href="${esc(waLink(txt))}" target="_blank" rel="noopener" data-act="sEnviar" data-i="${i}">Enviar agora mesmo assim</a></div>`}
+ const ativs=(d.itens||[]).filter(i=>(i.atividade||i.avaliacao)&&((i.prazo||i.data)>=t)).sort((a,b)=>(a.prazo||a.data).localeCompare(b.prazo||b.data)).slice(0,S.sMais?50:3);
+ const ativHtml=ativs.map(it=>{const txt=fill(S.cfg.modelos[it.prazo?'ava':'ativ'],vars(d,it));const i=add({key:null,texto:txt,itemId:it.id});
+  return`<div class="s-it"><div class="s-sub">${esc(dataCurta(it.data))} · Semana ${esc(it.semana)}</div><div>${esc(it.atividade||it.avaliacao)}</div>${it.prazo?`<div class="s-muted">Prazo: ${esc(dataCurta(it.prazo))}, às ${esc(it.hora||d.hora||S.cfg.hora)}</div>`:''}
+  <a class="s-btn sec" href="${esc(waLink(txt))}" target="_blank" rel="noopener" data-act="sEnviar" data-i="${i}">📲 Avisar a turma</a></div>`}).join('');
+ const iL=add({key:null,texto:S.sLivre,livre:true});
+ return`${ds.length>1?`<select id="sDisc" style="margin-bottom:1rem">${ds.map(x=>`<option value="${esc(x.id)}"${x.id===d.id?' selected':''}>${esc(discNome(x))}</option>`).join('')}</select>`:`<p class="s-muted" style="margin:0 0 .6rem">${esc(discNome(d))}</p>`}
+ <div class="s-card"><h2 class="s-h">Avisos de hoje</h2>${pend.length?`<p class="s-muted" style="margin:0">Toque no botão verde: o WhatsApp abre com a mensagem pronta. Escolha o grupo da turma e toque em Enviar.</p>${hojeHtml}`:`<p class="s-ok">✅ Nenhum aviso para hoje.</p>${proxHtml}`}</div>
+ <div class="s-card"><h2 class="s-h">Próximas atividades</h2>${ativHtml||'<p class="s-muted">Nenhuma atividade com data a partir de hoje.</p>'}
+ ${(d.itens||[]).filter(i=>(i.atividade||i.avaliacao)&&((i.prazo||i.data)>=t)).length>3?`<div class="s-links"><button class="s-link" data-act="sMais">${S.sMais?'Mostrar menos':'Ver todas'}</button></div>`:''}</div>
+ <div class="s-card"><h2 class="s-h">Escrever um recado</h2><textarea id="sLivre" rows="4" placeholder="Escreva aqui um recado para a turma…">${esc(S.sLivre)}</textarea>
+ <a class="s-btn wa" id="sw${iL}" href="${esc(waLink(S.sLivre))}" target="_blank" rel="noopener" data-act="sEnviar" data-i="${iL}">📲 Enviar no WhatsApp</a>
+ <div class="s-links">${linkAjuda('Pedir ao Claude para escrever')}</div></div>
+ <button class="s-btn ia" data-act="sAjuda">✨ Ajuda do Claude</button>`}
+function ctxCurto(d){if(!d)return'';const t=hoje();const its=(d.itens||[]).filter(i=>(i.data||'')>=t||(i.prazo||'')>=t).slice(0,12);
+ return`Disciplina: ${d.nome}${d.turma?' (turma '+d.turma+')':''}, ${d.curso||''} ${d.semestre||''}. Professor: ${d.professor||S.cfg.professor||'-'}. Hoje: ${dow(t)}, ${br(t)}.\nPróximas aulas:\n`+its.map(i=>`- ${br(i.data)||'sem data'} (${i.tipo}): ${i.conteudo}${i.atividade?' | Atividade: '+i.atividade:''}${i.prazo?' | Prazo: '+br(i.prazo):''}`).join('\n')}
+function promptAjuda(d,modo,perg){
+ return modo==='aviso'?`Escreva um recado curto de professor para o grupo de WhatsApp da turma, em português do Brasil: cordial, claro, com no máximo dois emojis e sem asteriscos. Responda somente com o texto do recado.\nPedido: ${perg||'um lembrete das próximas atividades'}\n\n${ctxCurto(d)}`
+ :`Sou professor universitário e uso um aplicativo simples que importa meu plano de disciplina (planilha com semana, data, tipo, conteúdo, atividade, avaliação, prazo) e prepara avisos para o grupo de WhatsApp da turma: na tela inicial aparecem os avisos do dia com o botão "Enviar no WhatsApp", que abre o WhatsApp com a mensagem pronta para escolher o grupo. Em Ajustes ficam tamanho da letra, cores, importar outro plano e mudar as datas. Responda em português do Brasil, com passos curtos e linguagem simples.\nMinha dúvida: ${perg||'como usar o aplicativo?'}\n\n${ctxCurto(d)}`}
+const PRESETS={aviso:['Lembrar a turma da próxima atividade','Avisar que a próxima aula será no laboratório','Avisar que a aula de amanhã foi cancelada'],duvida:['Como envio um aviso para o grupo?','Como monto a planilha do meu plano?','Como mudo as datas das aulas?']};
+function vSAjuda(){const d=S.discs[S.discSel];const dentro=!!window.claude;
+ const voltar=`<div class="s-links"><button class="s-link" data-act="sInicio">← Voltar</button></div>`;
+ const abas=`<div class="s-choice" style="grid-template-columns:1fr 1fr;margin-bottom:.4rem"><button data-act="sModoIA" data-m="aviso" class="${S.sModoIA==='aviso'?'on':''}">✍️ Escrever um aviso</button><button data-act="sModoIA" data-m="duvida" class="${S.sModoIA==='duvida'?'on':''}">❓ Tirar uma dúvida</button></div>`;
+ const presets=`<div class="s-links">${PRESETS[S.sModoIA].map((p,i)=>`<button class="s-link" data-act="sPreset" data-i="${i}">${esc(p)}</button>`).join('')}</div>`;
+ const campo=`<label class="s-f" for="sPerg">${S.sModoIA==='aviso'?'O que o aviso deve dizer?':'Qual é a sua dúvida?'}</label><textarea id="sPerg" rows="3">${esc(S.sPerg)}</textarea>${presets}`;
+ if(dentro&&S.ia){
+  if(!S.cfg.iaOk)return`<div class="s-card"><h2 class="s-h">✨ Ajuda do Claude</h2><p>O Claude pode escrever avisos para a turma e responder suas dúvidas sobre o aplicativo.</p><p>Para usar, toque no botão abaixo. O Claude vai pedir sua autorização <b>uma única vez</b>.</p><button class="s-btn" data-act="sIaAtivar" id="sIaBtn">Autorizar o Claude</button><p class="s-muted" id="sIaMsg"></p>${voltar}</div>`;
+  const resp=S.sResp?`<div class="s-msg" id="sResp">${esc(S.sResp)}</div>`:`<div class="s-msg" id="sResp" hidden></div>`;
+  const acoes=S.sResp&&!S.sBusy?(S.sModoIA==='aviso'?`<a class="s-btn wa" href="${esc(waLink(S.sResp))}" target="_blank" rel="noopener" data-act="sEnviarIA">📲 Enviar no WhatsApp</a>`:'')+`<div class="s-links"><button class="s-link" data-act="sCopiarIA">Copiar</button></div>`:'';
+  return`<div class="s-card"><h2 class="s-h">✨ Ajuda do Claude</h2>${abas}${campo}<button class="s-btn ia" data-act="sPerguntar" id="sPergBtn"${S.sBusy?' disabled':''}>${S.sBusy?'Claude escrevendo…':'Perguntar ao Claude'}</button>${resp}${acoes}<p class="s-muted" id="sIaMsg"></p>${voltar}</div>`}
+ const url=`https://claude.ai/new?q=${encodeURIComponent(promptAjuda(d,S.sModoIA,S.sPerg))}`;
+ return`<div class="s-card"><h2 class="s-h">✨ Ajuda do Claude</h2>${abas}${campo}
+ <a class="s-btn ia" id="sClaudeLink" href="${esc(url)}" target="_blank" rel="noopener">Abrir o Claude com este pedido</a>
+ <p class="s-muted" style="margin-top:.8rem">O Claude abre numa nova janela, na sua conta, com o pedido já escrito: é só enviar. ${S.sModoIA==='aviso'?'Depois copie o texto e cole em “Escrever um recado”, na tela inicial.':''} Se ainda não tem conta, é gratuito criar uma em claude.ai.</p>${voltar}</div>`}
+function vSAjustes(){const c=S.cfg,f=c.fonte||'normal';
+ return`<div class="s-card"><h2 class="s-h">⚙ Ajustes</h2>
+ <p class="s-sub">Tamanho da letra</p><div class="s-choice">${[['normal','Normal'],['grande','Grande'],['enorme','Muito grande']].map(([k,l])=>`<button data-act="sFonte" data-f="${k}" class="${f===k?'on':''}">${l}</button>`).join('')}</div>
+ <p class="s-sub" style="margin-top:1.1rem">Cores</p><div class="s-temas">${TEMAS.map(([k,n,,cs])=>`<button data-tema-op="${k}" class="${k===temaAtual()?'on':''}">${swatch(cs)}<span>${n}</span></button>`).join('')}</div></div>
+ <div class="s-card"><h2 class="s-h">Plano da disciplina</h2>${arquivoBtn('📂 Importar outro plano',true)}
+ ${S.discs[S.discSel]?`<button class="s-btn sec" data-act="sForceDatas">📅 Mudar as datas das aulas</button>`:''}
+ <div class="s-links"><button class="s-link" data-act="tplXlsx">Baixar planilha modelo</button></div></div>
+ <div class="s-card"><h2 class="s-h">Cópia de segurança</h2><p class="s-muted">${window.claude?'Seus dados já ficam guardados na sua conta. A cópia serve para levar a outro aparelho.':'Seus dados ficam neste aparelho. Guarde uma cópia de vez em quando.'}</p>
+ <button class="s-btn sec" data-act="expJson">💾 Salvar cópia</button>${arquivoBtn('↩ Restaurar uma cópia',true).replace('id="impFile"','id="impFile2"')}</div>
+ <div class="s-card"><h2 class="s-h">Mais opções</h2><p class="s-muted">O modo completo tem cronograma editável, grupos, alunos, mensagens programadas e exportações.</p><button class="s-btn sec" data-act="sModo" data-m="completo">Usar o modo completo</button></div>
+ <button class="s-btn" data-act="sInicio">← Voltar ao início</button>`}
+async function sLog(o,status='enviada'){const d=S.discs[S.discSel];
+ const m=o.progId&&S.msgs[o.progId]?S.msgs[o.progId]:{id:uid(),criado:new Date().toISOString()};
+ Object.assign(m,{discId:d.id,discNome:discNome(d),itemId:o.itemId||'',dest:'m:WhatsApp',destino:'Grupo no WhatsApp',canal:'WhatsApp',texto:o.texto,status,quando:agoraLocal(),key:o.key||null});await putMsg(m)}
+async function sAcao(act,a){
+ const i=+a.dataset.i;
+ switch(act){
+ case'sAjustes':S.sTela='ajustes';break;
+ case'sInicio':S.sTela='inicio';break;
+ case'sAjuda':S.sTela='ajuda';break;
+ case'sForceDatas':S.sTela='datas';break;
+ case'sMais':S.sMais=!S.sMais;break;
+ case'sEditar':{const o=S.sLista[i];if(S.sEdit[i]){o.texto=S.sEdit[i].t;delete S.sEdit[i]}else S.sEdit[i]={t:o.texto};break}
+ case'sEnviar':{const o=S.sLista[i];if(!o)return;if(S.sEdit[i])o.texto=S.sEdit[i].t;if(!o.texto.trim()){return}await sLog(o);if(o.livre)S.sLivre='';S.sEdit={};toast('Registrado como enviado ✓');setTimeout(render,400);return}
+ case'sIgnorar':{const o=S.sLista[i];await sLog(o,'ignorada');toast('Aviso dispensado');break}
+ case'sDatas':{const d=S.discs[S.discSel],ini=$('#sInicio').value;if(!ini){toast('Informe quando começam as aulas');return}
+  const t=+$('#sDiaT').value,p=+($('#sDiaP')?.value||t);const d0=pISO(ini);const seg=addDays(ini,-((d0.getDay()+6)%7));
+  d.itens.forEach(x=>{const n=Math.max(1,+x.semana||1);x.data=addDays(seg,7*(n-1)+((x.tipo==='Prática'?p:t)-1))});d.inicio=ini;d.diaT=t;d.diaP=p;
+  const c=S.cfg,la=$('#sLA').checked;c.lembrarAtividades=la;c.lembrarPrazos=la;c.lembrarAval=$('#sLV').checked;c.lembrarAulas=$('#sLAu').checked;c.lembrarBoasVindas=true;
+  await putDisc(d);await putCfg();S.sTela='inicio';toast('Pronto! Os avisos estão programados.');break}
+ case'sFonte':S.cfg.fonte=a.dataset.f;guardarModo();await putCfg();break;
+ case'sModo':S.cfg.modo=a.dataset.m;guardarModo();await putCfg();S.sTela='inicio';S.tab='painel';history.replaceState(null,'','#painel');break;
+ case'sModoIA':S.sModoIA=a.dataset.m;S.sResp='';break;
+ case'sPreset':S.sPerg=PRESETS[S.sModoIA][i];break;
+ case'sIaAtivar':{const b=$('#sIaBtn'),m=$('#sIaMsg');b.disabled=true;b.textContent='Aguardando sua autorização…';
+  try{await S.ia('Responda apenas: OK',{modelTier:'quick',cache:false});S.cfg.iaOk=true;await putCfg();toast('Claude autorizado ✓')}
+  catch(e){b.disabled=false;b.textContent='Autorizar o Claude';m.textContent=e.code==='not_granted'?'A autorização não foi dada. Toque de novo quando quiser.':msgErro(e.code);if(SEMIA.includes(e.code)&&e.code!=='not_granted')S.ia=null;return}break}
+ case'sPerguntar':{const perg=($('#sPerg')?.value||'').trim();S.sPerg=perg;if(!perg){toast('Escreva o pedido ou toque numa sugestão');return}
+  S.sBusy=true;S.sResp='';render();const out=$('#sResp');if(out){out.hidden=false;out.textContent='Pensando…'}
+  try{const r=await S.ia(promptAjuda(S.discs[S.discSel],S.sModoIA,perg),{cache:false,onText:({text})=>{S.sResp=text;const o=$('#sResp');if(o)o.textContent=text}});S.sResp=r.text.trim()}
+  catch(e){S.sResp=e.text||'';const m=$('#sIaMsg');if(m)m.textContent=e.code==='cancelled'?'':msgErro(e.code);if(e.code==='not_granted')S.cfg.iaOk=false}
+  S.sBusy=false;break}
+ case'sEnviarIA':await sLog({texto:S.sResp,key:null});toast('Registrado como enviado ✓');return;
+ case'sCopiarIA':copiar(S.sResp);return;
+ default:return false}
+ render();if(['sAjustes','sInicio','sAjuda','sForceDatas','sDatas'].includes(act))scrollTo(0,0)}
+
 function vDados(){
  const has=discList().length;const im=S.imp;
  return`<div class="grid g2"><div class="card"><h2>Exportar</h2>
@@ -542,7 +714,7 @@ function vDados(){
  <h3 style="margin-top:18px">Estrutura do template</h3><p class="small muted" style="margin:4px 0">Aba <b>Cronograma</b>: Semana · Data · Tipo (Teórica, Prática, Atividade, Avaliação, Outro) · Conteúdo resumido · Atividade / entrega · Avaliação · Prazo · Hora do prazo · Concluído.<br>Aba <b>Disciplina</b>: pares Campo / Valor. Abas <b>Grupos</b> (Canal · Nome · Link) e <b>Alunos</b> (Nome · Telefone · Canal). Datas em dd/mm/aaaa.</p></div></div>`}
 
 function vCfg(){const c=S.cfg;
- return`<div class="card" style="margin-bottom:16px"><h2>Aparência</h2><p class="small muted" style="margin:4px 0 12px">Escolha o padrão de cores. ${window.claude?'A escolha vale para este aplicativo em todos os seus aparelhos.':'A escolha fica salva neste aparelho.'}</p><div class="temaGrid">${TEMAS.map(([k,n,dsc,cs])=>`<button class="temaCard${k===temaAtual()?' on':''}" data-tema-op="${k}"><span class="prev">${cs.map(x=>`<i style="background:${x}"></i>`).join('')}</span><b>${n}</b><span class="small muted">${dsc}</span></button>`).join('')}</div></div>
+ return`<div class="card note" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><span>Prefere uma tela mais simples, só com os avisos do dia?</span><button class="btn pri" data-act="sModo" data-m="simples">Voltar ao modo simples</button></div></div><div class="card" style="margin-bottom:16px"><h2>Aparência</h2><p class="small muted" style="margin:4px 0 12px">Escolha o padrão de cores. ${window.claude?'A escolha vale para este aplicativo em todos os seus aparelhos.':'A escolha fica salva neste aparelho.'}</p><div class="temaGrid">${TEMAS.map(([k,n,dsc,cs])=>`<button class="temaCard${k===temaAtual()?' on':''}" data-tema-op="${k}"><span class="prev">${cs.map(x=>`<i style="background:${x}"></i>`).join('')}</span><b>${n}</b><span class="small muted">${dsc}</span></button>`).join('')}</div></div>
  <div class="card"><h2>Configurações gerais</h2><div class="form" style="margin-top:12px">
  <label class="f">Professor(a) (padrão)<input id="cProf" value="${esc(c.professor)}"></label>
  <label class="f">Hora padrão dos prazos<input id="cHora" type="time" value="${esc(c.hora)}"></label>
@@ -561,6 +733,7 @@ addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t&&t!==S.ta
 document.addEventListener('click',async ev=>{
  const a=ev.target.closest('[data-act],#mSend');if(!a)return;const act=a.dataset.act||'send';const id=a.dataset.id,i=+a.dataset.i;
  if(act!=='send'&&a.tagName==='A'&&!a.target)ev.preventDefault();
+ if(/^s[A-Z]/.test(act)){if(await sAcao(act,a)!==false)return}
  const prevConfirm=S.confirm;if(!['delDisc','rmItem','gerarDatas','delMsg','impOk'].includes(act))S.confirm=null;
  const d=S.discs[S.discSel];
  switch(act){
@@ -649,6 +822,9 @@ document.addEventListener('input',ev=>{const el=ev.target;
  if(el.id==='mTexto'&&S.draft){S.draft.texto=el.value;const s=$('#mSend');if(s){const d=S.discs[S.draft.discId],ds=destinos(d).find(x=>x.v===S.draft.dest);s.href=envioLink(ds.canal,ds.alvo,el.value).href}}
  if(el.id==='mQuando'&&S.draft)S.draft.quando=el.value;
  if(el.id==='chatIn')S.chatDraft=el.value;
+ if(el.dataset.si!==undefined){const i=+el.dataset.si;S.sEdit[i]={t:el.value};const l=$('#sw'+i);if(l)l.href=waLink(el.value)}
+ if(el.id==='sLivre'){S.sLivre=el.value;const o=S.sLista.find(x=>x.livre);if(o){o.texto=el.value;const l=$('#sw'+S.sLista.indexOf(o));if(l)l.href=waLink(el.value)}}
+ if(el.id==='sPerg'){S.sPerg=el.value;const l=$('#sClaudeLink');if(l)l.href='https://claude.ai/new?q='+encodeURIComponent(promptAjuda(S.discs[S.discSel],S.sModoIA,el.value))}
 });
 document.addEventListener('keydown',ev=>{if(ev.target.id==='chatIn'&&ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();chatEnviar(ev.target.value)}
  if(ev.target.id==='iaPedido'&&ev.key==='Enter'){ev.preventDefault();iaCompositor('escrever')}});
@@ -661,7 +837,8 @@ document.addEventListener('change',async ev=>{const el=ev.target;
  if(el.id==='mModelo'||el.id==='mItem'){const dr=S.draft;if(el.id==='mModelo')dr.modelo=el.value;else dr.itemId=el.value;
   if(dr.modelo!=='livre')dr.texto=textoModelo(dr);render();return}
  if(el.id==='chatDisc'){S.discSel=el.value;render();return}
- if(el.id==='impFile'&&el.files[0]){lerArquivo(el.files[0]);el.value='';return}
+ if((el.id==='impFile'||el.id==='impFile2')&&el.files[0]){lerArquivo(el.files[0]);el.value='';return}
+ if(el.id==='sDisc'){S.discSel=el.value;S.sEdit={};render();return}
  if(el.dataset.i!==undefined&&el.dataset.k&&S.tab==='cronograma'){const d=S.discs[S.discSel],it=d.itens[+el.dataset.i];if(!it)return;
   it[el.dataset.k]=el.type==='checkbox'?el.checked:el.dataset.k==='semana'?(+el.value||1):el.value;await putDisc(d);
   if(el.dataset.k==='data'||el.type==='checkbox')schedule()}
@@ -751,8 +928,9 @@ async function importar(modo,prev){
  if(modo==='backup'){for(const d of im.discs)if(d&&d.id)await putDisc(d);for(const m of im.msgs)if(m&&m.id)await putMsg(m);
   if(im.cfg){S.cfg=Object.assign(clone(CFG0),im.cfg);S.cfg.modelos=Object.assign(clone(CFG0.modelos),im.cfg.modelos||{});await putCfg()}toast('Backup restaurado');}
  else if(modo==='nova'){const d=clone(im.disc);d.id=uid();d.itens.forEach(x=>x.id=x.id||uid());await putDisc(d);S.discSel=d.id;toast('Disciplina criada: '+d.nome)}
+ else if(modo==='substS'){const alvo=S.discs[S.discSel];alvo.itens=clone(im.disc.itens);alvo.inicio='';await putDisc(alvo);toast('Plano substituído')}
  else{const alvo=S.discs[$('#impAlvo').value];if(prev!=='subst'){S.confirm='subst';render();return}S.confirm=null;alvo.itens=clone(im.disc.itens);await putDisc(alvo);S.discSel=alvo.id;toast('Cronograma substituído')}
- S.imp=null;S.tab='cronograma';history.replaceState(null,'','#cronograma');render()}
+ S.imp=null;if(modoSimples()){S.sTela='inicio';render();scrollTo(0,0);return}S.tab='cronograma';history.replaceState(null,'','#cronograma');render()}
 
 
 /* ===================== PWA (GitHub Pages) ===================== */

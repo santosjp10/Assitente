@@ -1,5 +1,5 @@
 // Service worker do Assistente Acadêmico: guarda o aplicativo para uso offline.
-const CACHE = 'assistente-v1';
+const CACHE = 'assistente-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
