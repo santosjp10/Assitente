@@ -4,7 +4,17 @@ Aplicativo web (PWA) para o professor gerir disciplinas, cronogramas, prazos e a
 
 **Acesse:** https://santosjp10.github.io/Assitente/
 
-## O que faz
+## Modo simples (padrão)
+
+Pensado para quem quer o mínimo de passos:
+
+1. Importar o plano da disciplina (planilha .xlsx ou .csv).
+2. Responder quando começam as aulas e em que dia da semana elas acontecem.
+3. Na tela inicial, tocar em **Enviar no WhatsApp** em cada aviso do dia e escolher o grupo da turma.
+
+Em **Ajustes**: tamanho da letra, cores, importar outro plano, mudar datas, cópia de segurança e acesso ao modo completo. A **Ajuda do Claude** abre o Claude com o pedido já escrito (escrever um aviso ou tirar uma dúvida).
+
+## Modo completo
 
 - Cadastro de disciplinas, com plano de ensino, cronograma semanal, atividades, avaliações e prazos.
 - Cálculo automático das datas das aulas a partir do início do semestre e dos dias das aulas.
